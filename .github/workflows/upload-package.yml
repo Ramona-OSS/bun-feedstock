@@ -1,0 +1,40 @@
+name: Upload a package from a release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release that holds the package
+        required: true
+      file:
+        description: Package file name in the release
+        required: true
+      sha256:
+        description: SHA-256 of the package file
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          FILE: ${{ inputs.file }}
+        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$FILE"
+      - name: Verify the checksum
+        env:
+          FILE: ${{ inputs.file }}
+          SHA256: ${{ inputs.sha256 }}
+        run: echo "$SHA256  $FILE" | sha256sum --check
+      - name: Install pixi
+        run: curl -fsSL https://pixi.sh/install.sh | bash
+      - name: Upload to the ramonaoptics channel
+        env:
+          BINSTAR_TOKEN: ${{ secrets.BINSTAR_TOKEN }}
+          FILE: ${{ inputs.file }}
+        run: ~/.pixi/bin/pixi exec -s anaconda-client -- anaconda --token "$BINSTAR_TOKEN" upload --user ramonaoptics --label main "$FILE"
