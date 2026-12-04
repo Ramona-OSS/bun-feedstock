@@ -72,7 +72,7 @@ jobs:
             os: macos
             pagefile_size: 0
             resize_partitions: False
-            runs_on: ['macos-15']
+            runs_on: ['macos-15-intel']
             tools_install_dir: ~/miniforge3
           - CONFIG: win_64_
             CONFIG_SHORT: win_64_
