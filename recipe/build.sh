@@ -36,7 +36,7 @@ for tool in llvm-ar llvm-ranlib llvm-nm llvm-strip dsymutil ld.lld; do
   fi
 done
 export BUN_TOOLCHAIN_LLVM="${toolchain}"
-if [[ "${target_platform}" == linux-* ]]; then
+if [[ "${target_platform}" == linux-* || "${build_platform}" != "${target_platform}" ]]; then
   # Compilers for build-time host tools and the Rust host linker (gcc's
   # activation overrides CC_FOR_BUILD as well)
   export CC_FOR_BUILD="${CONDA_TOOLCHAIN_BUILD}-clang"
@@ -74,6 +74,9 @@ if [[ "${target_platform}" == osx-* ]]; then
 fi
 if [[ "${target_platform}" == "linux-aarch64" ]]; then
   build_args+=(--os=linux --arch=aarch64 --abi=gnu)
+fi
+if [[ "${target_platform}" == "osx-arm64" ]]; then
+  build_args+=(--os=darwin --arch=aarch64)
 fi
 
 bun ./scripts/build.ts "${build_args[@]}"
