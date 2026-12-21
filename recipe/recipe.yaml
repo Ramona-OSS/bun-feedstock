@@ -22,6 +22,7 @@ source:
       - 0006-Allow-linking-selected-dependencies-from-the-system.patch
       - 0007-Set-the-build-revision-to-a-placeholder.patch
       - 0008-Turn-on-bun-lint-in-release-builds.patch
+      - 0008-Fix-native-macOS-standalone-compilation.patch
   - if: build_platform == "osx-64"
     then:
       url: https://github.com/oven-sh/bun/releases/download/bun-v${{ version }}/bun-darwin-x64.zip
@@ -150,6 +151,15 @@ tests:
       - bun lint --no-script --help
       # simple smoke test
       - bunx cowsay hello
+  - if: osx
+    then:
+      script:
+        # Force the standalone graph to outgrow the 16 KiB Mach-O placeholder.
+        - |
+          awk 'BEGIN { printf "console.log(\""; for (i = 0; i < 32768; i++) printf "x"; print "\".length)" }' > standalone.ts
+        # The generated Mach-O inherits Bun's @loader_path/../lib rpath.
+        - bun build --compile --target=bun standalone.ts --outfile "${PREFIX}/bin/bun-standalone-smoke-test"
+        - test "$("${PREFIX}/bin/bun-standalone-smoke-test")" = 32768
 
 about:
   homepage: https://bun.sh
