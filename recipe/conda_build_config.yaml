@@ -1,9 +1,7 @@
 c_compiler:
   - clang   # [unix]
-  - vs      # [win]
 cxx_compiler:
   - clangxx  # [unix]
-  - vs       # [win]
 # bun's link reads LLVM bitcode from both clang and rustc, so clang's LLVM
 # major version has to match the nightly rust's (pins.llvm.version in
 # scripts/build/ci-images/spec.ts moves together with rust-toolchain.toml)
