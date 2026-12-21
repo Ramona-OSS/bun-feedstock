@@ -13,12 +13,11 @@ github:
   branch_name: main
   tooling_branch_name: main
   user_or_org: ramona-oss
-github_actions:
-  store_build_artifacts: true
 provider:
   osx_64: github_actions
   osx_arm64: github_actions
 test: native_and_emulated
 workflow_settings:
   free_disk_space: quick
+  store_build_artifacts: true
 upload_on_branch: main
